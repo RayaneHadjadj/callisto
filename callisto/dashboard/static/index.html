@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#141b2e; --panel2:#1b2439; --ink:#e6edf7; --muted:#8aa0c0;
+    --line:#26324d; --accent:#4cc2ff; --ok:#39d98a; --warn:#ffcf5c; --crit:#ff6b6b;
+    --high:#ff9f43; --med:#ffd166; --low:#7ee0c0; --info:#6ea8fe;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,Segoe UI,Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:1rem;padding:.8rem 1.2rem;background:linear-gradient(90deg,#101730,#0b1020);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  header h1{font-size:1.05rem;margin:0;letter-spacing:.3px}
+  header .mission{color:var(--muted);font-size:.85rem}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--crit);display:inline-block;margin-right:.4rem}
+  .dot.live{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .wrap{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:1rem;max-width:1400px;margin:0 auto}
+  .cards{grid-column:1/3;display:grid;grid-template-columns:repeat(6,1fr);gap:.8rem}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem}
+  .card .n{font-size:1.7rem;font-weight:700}
+  .card .l{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.6px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem;min-height:120px}
+  .panel h2{margin:.1rem 0 .8rem;font-size:.95rem;color:var(--accent)}
+  .phases{grid-column:1/3;display:flex;gap:.5rem;flex-wrap:wrap}
+  .phase{padding:.35rem .7rem;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:.8rem}
+  .phase.active{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .phase.done{border-color:var(--ok);color:var(--ok)}
+  #timeline{grid-column:1/2;max-height:460px;overflow:auto}
+  #findings{grid-column:2/3;max-height:460px;overflow:auto}
+  .ev{display:flex;gap:.6rem;padding:.35rem .2rem;border-bottom:1px dashed var(--line);font-size:.82rem}
+  .ev .t{color:var(--muted);font-variant-numeric:tabular-nums;min-width:64px}
+  .ev .k{font-weight:600;min-width:120px}
+  .ev .m{color:var(--ink)}
+  .k.tool{color:var(--accent)} .k.finding{color:var(--warn)} .k.job{color:var(--low)}
+  .k.phase{color:#b79cff} .k.evidence{color:#7ee0c0} .k.mission{color:var(--ok)}
+  .k.parallel{color:#ffa6c9} .k.exploit{color:var(--high)} .k.skill{color:#9ad}
+  table{width:100%;border-collapse:collapse;font-size:.8rem}
+  th,td{text-align:left;padding:.35rem .4rem;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;text-transform:uppercase;font-size:.68rem;letter-spacing:.5px}
+  .sev{padding:.1rem .45rem;border-radius:6px;font-size:.72rem;font-weight:700}
+  .sev.critical{background:rgba(255,107,107,.15);color:var(--crit)}
+  .sev.high{background:rgba(255,159,67,.15);color:var(--high)}
+  .sev.medium{background:rgba(255,209,102,.15);color:var(--med)}
+  .sev.low{background:rgba(126,224,192,.15);color:var(--low)}
+  .sev.info{background:rgba(110,168,254,.15);color:var(--info)}
+  .muted{color:var(--muted)}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr}.cards{grid-template-columns:repeat(3,1fr)}#timeline,#findings{grid-column:1/2}}
+</style>
+</head>
+<body>
+<header>
+  <span><span id="live" class="dot"></span><strong>Callisto</strong></span>
+  <h1 id="title">{{TITLE}}</h1>
+  <span class="mission" id="mission">mission : —</span>
+  <span class="mission" id="clock" style="margin-left:auto"></span>
+</header>
+
+<div class="wrap">
+  <div class="cards">
+    <div class="card"><div class="n" id="c-hosts">0</div><div class="l">Hôtes</div></div>
+    <div class="card"><div class="n" id="c-services">0</div><div class="l">Services</div></div>
+    <div class="card"><div class="n" id="c-findings">0</div><div class="l">Findings</div></div>
+    <div class="card"><div class="n" id="c-critical">0</div><div class="l">Élevés/critiques</div></div>
+    <div class="card"><div class="n" id="c-jobs">0</div><div class="l">Jobs actifs</div></div>
+    <div class="card"><div class="n" id="c-tokens">0</div><div class="l">Tokens</div></div>
+  </div>
+
+  <div class="phases" id="phases"></div>
+
+  <div class="panel" id="timeline">
+    <h2>Flux d'actions des agents</h2>
+    <div id="events"></div>
+  </div>
+
+  <div class="panel" id="findings">
+    <h2>Findings (mémoire partagée)</h2>
+    <table><thead><tr><th>Sév.</th><th>Hôte</th><th>CVE</th><th>Titre</th><th>Agent</th></tr></thead>
+    <tbody id="findings-body"></tbody></table>
+  </div>
+</div>
+
+<script>
+const PHASES=["planning","scan","enumeration","threat_intel","exploitation","privesc","report"];
+const findings={}; let jobsActive=0;
+const $=id=>document.getElementById(id);
+
+function renderPhases(active){
+  const box=$("phases"); box.innerHTML="";
+  PHASES.forEach(p=>{const d=document.createElement("div");d.className="phase"+(p===active?" active":"");
+    d.id="ph-"+p;d.textContent=p;box.appendChild(d);});
+}
+function kindClass(k){const base=k.split(".")[0];return base;}
+function addEvent(e){
+  const row=document.createElement("div");row.className="ev";
+  const t=new Date(e.ts*1000).toLocaleTimeString();
+  row.innerHTML=`<span class="t">${t}</span><span class="k ${kindClass(e.kind)}">${e.kind}</span>`+
+    `<span class="m">${(e.agent?("["+e.agent+"] "):"")}${e.message||""}</span>`;
+  const c=$("events");c.prepend(row);
+  while(c.childNodes.length>400)c.removeChild(c.lastChild);
+}
+function onEvent(e){
+  addEvent(e);
+  if(e.mission_id)$("mission").textContent="mission : "+e.mission_id;
+  const base=e.kind.split(".")[0];
+  if(e.kind==="phase.enter"){const ph=(e.phase||e.message||"").trim();
+    PHASES.forEach(p=>{const el=$("ph-"+p);if(!el)return;
+      if(p===ph){el.className="phase active";}});
+    let hit=false;PHASES.forEach(p=>{const el=$("ph-"+p);if(!el)return;
+      if(p===ph)hit=true;else if(!hit)el.className="phase done";});
+  }
+  if(e.kind==="finding.new"){
+    findings[e.data.finding_id]={sev:e.data.severity||"info",host:e.data.host||"",
+      cve:e.data.cve||"",title:e.message||"",agent:e.agent||""};
+    renderFindings();
+  }
+  if(base==="job"){ if(e.data.state==="running")jobsActive++;
+    if(e.data.state==="done"||e.data.state==="failed")jobsActive=Math.max(0,jobsActive-1);
+    $("c-jobs").textContent=jobsActive; }
+  if(e.kind==="mission.end"){$("live").className="dot";}
+}
+function renderFindings(){
+  const body=$("findings-body");body.innerHTML="";
+  const arr=Object.values(findings).sort((a,b)=>sevRank(b.sev)-sevRank(a.sev));
+  let crit=0;
+  arr.forEach(f=>{if(f.sev==="high"||f.sev==="critical")crit++;
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td><span class="sev ${f.sev}">${f.sev}</span></td><td>${f.host}</td>`+
+      `<td class="muted">${f.cve}</td><td>${f.title}</td><td class="muted">${f.agent}</td>`;
+    body.appendChild(tr);});
+  $("c-findings").textContent=arr.length;$("c-critical").textContent=crit;
+}
+function sevRank(s){return ["info","low","medium","high","critical"].indexOf(s);}
+
+async function refreshState(){
+  try{const r=await fetch("/api/state");const d=await r.json();
+    if(d.summary){$("c-hosts").textContent=d.summary.hosts||0;
+      $("c-services").textContent=d.summary.services||0;}
+    if(d.budget){$("c-tokens").textContent=(d.budget.spent||0).toLocaleString();}
+    if(d.mission_id)$("mission").textContent="mission : "+d.mission_id;
+  }catch(e){}
+}
+function connect(){
+  const proto=location.protocol==="https:"?"wss":"ws";
+  const ws=new WebSocket(`${proto}://${location.host}/ws`);
+  ws.onopen=()=>{$("live").className="dot live";};
+  ws.onmessage=ev=>onEvent(JSON.parse(ev.data));
+  ws.onclose=()=>{$("live").className="dot";setTimeout(connect,1500);};
+}
+renderPhases();connect();refreshState();setInterval(refreshState,2000);
+setInterval(()=>{$("clock").textContent=new Date().toLocaleTimeString();},1000);
+</script>
+</body>
+</html>

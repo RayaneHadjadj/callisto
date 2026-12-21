@@ -1,0 +1,54 @@
+# Recipe Goose — agent « preconfig » (généré depuis gen_recipes.py)
+# Se connecte au serveur MCP Callisto (extension 'callisto', cf. ../config.yaml)
+# et partage l'état via les outils memoire_*. Niveau de modèle : swarm-intermediaire.
+version: "1.0.0"
+title: "callisto-preconfig"
+description: "Préparation VM & dossier mission"
+
+settings:
+  goose_provider: "openai"
+  goose_model: "swarm-intermediaire"
+  temperature: 0.2
+
+extensions:
+  - type: stdio
+    name: callisto
+    # Serveur MCP lancé sur la Kali via SSH + commande forcée (cf. docs/04)
+    cmd: ssh
+    args: ["kali-mcp", "callisto", "mcp", "--scope", "/opt/callisto/scope.yaml"]
+    timeout: 600
+
+parameters:
+  - key: mission_id
+    input_type: string
+    requirement: required
+    description: "Identifiant de mission"
+  - key: target
+    input_type: string
+    requirement: optional
+    description: "Cible courante (si applicable)"
+
+# Contrat d'échange (doc 02) — entrée: plan validé ; sortie: rapport de préparation
+instructions: |
+  Rôle : Préparation VM & dossier mission.
+  Phase : preconfig.
+  Outils MCP autorisés (allowlist) : preparer_mission, outils_disponibles, memoire_ecrire.
+  Prépare le dossier de mission et vérifie la présence des outils de l'allowlist. Signale les outils manquants (à installer via apt). Ne lance aucun scan.
+
+  Contrat de sortie : termine TOUJOURS par une ligne JSON unique :
+  {"agent":"preconfig","phase":"preconfig","ok":true,"summary":"...","findings_added":0,"data":{}}
+
+prompt: |
+  Mission {{ mission_id }} — exécute ta phase « preconfig » en respectant le
+  périmètre (RoE) et le contrat de sortie. Cible : {{ target }}.
+
+response:
+  json_schema:
+    type: object
+    required: [agent, ok, summary]
+    properties:
+      agent: { type: string }
+      ok: { type: boolean }
+      summary: { type: string }
+      findings_added: { type: integer }
+      data: { type: object }

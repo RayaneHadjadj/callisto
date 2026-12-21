@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "callisto-pentest"
+version = "2.0.0"
+description = "Orchestration multi-agents IA pour pentest de laboratoire (MCP, mémoire partagée, apprentissage, tableau de bord)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Rayane Hadjadj" }]
+keywords = ["pentest", "multi-agent", "mcp", "security", "lab", "orchestration"]
+dependencies = [
+  "mcp>=1.0",
+  "playwright>=1.40",
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.27",
+  "PyYAML>=6.0",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+callisto = "callisto.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["callisto*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,14 @@
+# Callisto v2.0 — dépendances d'exécution
+mcp>=1.0            # serveur MCP (compatible 1.x FastMCP et 2.x MCPServer)
+playwright>=1.40    # captures d'écran réelles (pilote Chrome/Chromium)
+fastapi>=0.110      # tableau de bord temps réel
+uvicorn[standard]>=0.27
+PyYAML>=6.0         # scope / registre d'outils
+httpx>=0.27         # client passerelle LLM (production)
+
+# Outil navigateur : installer un moteur une fois, p.ex.
+#   playwright install chromium
+# ou utiliser le Chrome système (channel="chrome").
+
+# Développement / tests
+pytest>=8.0

@@ -1,0 +1,54 @@
+# Passerelle LiteLLM — tient TES clés et route par disponibilité (fallback).
+# Chaque "tier swarm" = un model_name regroupant plusieurs déploiements (tes
+# clés/modèles) ; LiteLLM bascule automatiquement en cas d'indispo/quota.
+#
+# Démarrer :  litellm --config config/litellm/config.yaml   (écoute 127.0.0.1:4000)
+# Les CLÉS restent HORS dépôt (os.environ/...). Jamais d'écoute hors 127.0.0.1 (cf. docs/07).
+
+model_list:
+  # ---------- swarm-avance (raisonnement : planner, correcteur, exploit, priv-esc) ----------
+  - model_name: swarm-avance
+    litellm_params:
+      model: anthropic/claude-opus-4
+      api_key: os.environ/ANTHROPIC_API_KEY_1
+  - model_name: swarm-avance              # déploiement de secours (autre clé/fournisseur)
+    litellm_params:
+      model: openai/gpt-4.1
+      api_key: os.environ/OPENAI_API_KEY_1
+
+  # ---------- swarm-intermediaire (énumérateur, cve-intel, rédacteur, QA…) ----------
+  - model_name: swarm-intermediaire
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY_2
+  - model_name: swarm-intermediaire
+    litellm_params:
+      model: mistral/mistral-medium
+      api_key: os.environ/MISTRAL_API_KEY_1
+
+  # ---------- swarm-leger (scanneur/parsing, intervieweur) ----------
+  - model_name: swarm-leger
+    litellm_params:
+      model: mistral/mistral-small
+      api_key: os.environ/MISTRAL_API_KEY_2
+  - model_name: swarm-leger
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY_2
+
+router_settings:
+  routing_strategy: simple-shuffle        # réparti sur les déploiements d'un même groupe
+  num_retries: 2
+  allowed_fails: 2
+  cooldown_time: 30                       # met une clé en quarantaine après échecs
+  # fallback entre groupes si tout un tier est indisponible :
+  fallbacks:
+    - { "swarm-avance": ["swarm-intermediaire"] }
+    - { "swarm-intermediaire": ["swarm-leger"] }
+
+litellm_settings:
+  drop_params: true                       # tolère les params non supportés selon le modèle
+  request_timeout: 120
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY   # la clé virtuelle que Goose/Callisto présentent

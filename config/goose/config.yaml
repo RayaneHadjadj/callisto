@@ -1,0 +1,41 @@
+# Configuration Goose — Callisto v2.0
+# Déclare les fournisseurs (tiering) et l'extension MCP qui expose les outils
+# Kali + la mémoire partagée. Les CLÉS API restent HORS dépôt (variables d'env).
+
+# --- Fournisseur : LiteLLM (compatible OpenAI) ---
+# Goose parle à LiteLLM (une URL) ; LiteLLM tient TES clés et route par
+# disponibilité. Les tiers swarm sont des *model groups* LiteLLM.
+GOOSE_PROVIDER: "openai"               # LiteLLM expose une API compatible OpenAI
+OPENAI_HOST: "http://127.0.0.1:4000"   # endpoint LiteLLM local (cf. config/litellm/)
+OPENAI_BASE_PATH: "/v1/chat/completions"
+GOOSE_MODE: "smart_approve"            # garde l'humain dans la boucle sur les actions sensibles
+
+# Tiers swarm = model groups LiteLLM (repris dans les recipes via goose_model)
+models:
+  swarm-leger: "swarm-leger"
+  swarm-intermediaire: "swarm-intermediaire"
+  swarm-avance: "swarm-avance"         # Claude privilégié côté LiteLLM pour ce groupe
+
+# Clés HORS dépôt : la clé virtuelle LiteLLM est lue dans l'environnement :
+#   export OPENAI_API_KEY="$LITELLM_MASTER_KEY"
+# (les vraies clés fournisseurs restent dans LiteLLM, cf. config/litellm/config.yaml)
+
+# --- Extension MCP Callisto (serveur d'outils + mémoire partagée) ---
+# Lancée sur la VM Kali via SSH (stdio) + commande forcée (cf. docs/04-deploiement).
+extensions:
+  callisto:
+    enabled: true
+    type: stdio
+    cmd: ssh
+    args:
+      - "kali-mcp"                      # hôte SSH dédié (voir ~/.ssh/config)
+      - "callisto"
+      - "mcp"
+      - "--scope"
+      - "/opt/callisto/scope.yaml"
+    timeout: 600
+    description: "Outils Kali typés + mémoire partagée + base d'apprentissage"
+
+# Note : une seule extension expose TOUT (outils + memoire_* + apprentissage_* +
+# cve_lookup + rag_query + capture_ecran + jobs). Les recipes se limitent, chacune,
+# aux outils de leur rôle (moindre privilège documenté dans chaque recipe).

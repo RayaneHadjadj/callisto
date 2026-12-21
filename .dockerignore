@@ -1,0 +1,10 @@
+.git
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/
+cases/
+*.db
+.env
+*.key

@@ -1,0 +1,31 @@
+# Scope / Rules of Engagement — exemple de mission de LABORATOIRE.
+# Construit normalement par l'agent Intervieweur (15 questions), pas à la main.
+mission_id: 2026-12-16_lab-demo
+authorization: "AUTORISATION-LAB-ECRITE-REF-001"   # obligatoire
+
+targets:                      # cibles AUTORISÉES uniquement
+  - 192.168.56.0/24
+  - "*.lab.local"
+out_of_scope:                 # explicitement interdit de toucher
+  - 192.168.56.1              # passerelle
+forbidden_actions:            # actions proscrites
+  - dos
+  - ddos
+  - ransomware
+  - data_exfiltration
+
+objectives:
+  - "Obtenir un accès et des privilèges root sur une cible, avec preuves"
+time_window:
+  start: ""                   # ISO 8601, vide = pas de contrainte
+  end: ""
+
+token_budget: 300000          # plafond de coût (tokens)
+time_budget_minutes: 25       # la mission NE DOIT PAS durer : deadline globale
+
+hitl:                         # actions exigeant une validation humaine
+  - exploit
+  - msf
+  - sqlmap
+  - hydra
+lab_auto_approve: true        # labo isolé + snapshot -> auto-approuve les actions offensives

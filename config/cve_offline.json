@@ -1,0 +1,29 @@
+{
+  "_comment": "Corrélation hors-ligne service->CVE pour cibles de LABO classiques. Données de RÉFÉRENCE publiques (identifiants CVE, CVSS, module public connu). Aucun code d'exploit. Utilisé par l'agent CVE-Intel quand NVD/Vulners sont injoignables (réseau bloqué).",
+  "entries": [
+    {"match": "apache 2.4", "cve": "CVE-2021-41773", "cvss": 7.5,
+     "summary": "Path traversal / RCE sur Apache httpd 2.4.49 (mod_cgi)",
+     "public_module": true, "module_hint": "metasploit: exploit/multi/http/apache_normalize_path_rce"},
+    {"match": "samba 3.0", "cve": "CVE-2007-2447", "cvss": 6.0,
+     "summary": "Command injection via 'username map script' (Samba 3.0.x)",
+     "public_module": true, "module_hint": "metasploit: exploit/multi/samba/usermap_script"},
+    {"match": "vsftpd 2.3", "cve": "CVE-2011-2523", "cvss": 9.8,
+     "summary": "Backdoor smiley face dans vsftpd 2.3.4",
+     "public_module": true, "module_hint": "metasploit: exploit/unix/ftp/vsftpd_234_backdoor"},
+    {"match": "proftpd 1.3", "cve": "CVE-2015-3306", "cvss": 10.0,
+     "summary": "mod_copy RCE non authentifiée (ProFTPD 1.3.5)",
+     "public_module": true, "module_hint": "metasploit: exploit/unix/ftp/proftpd_modcopy_exec"},
+    {"match": "openssh 7.2", "cve": "CVE-2016-6210", "cvss": 5.3,
+     "summary": "Énumération d'utilisateurs par timing (OpenSSH < 7.3)",
+     "public_module": false, "module_hint": "auxiliary/scanner/ssh/ssh_enumusers"},
+    {"match": "unrealircd 3.2", "cve": "CVE-2010-2075", "cvss": 10.0,
+     "summary": "Backdoor dans UnrealIRCd 3.2.8.1",
+     "public_module": true, "module_hint": "metasploit: exploit/unix/irc/unreal_ircd_3281_backdoor"},
+    {"match": "distccd", "cve": "CVE-2004-2687", "cvss": 9.3,
+     "summary": "Exécution de commandes via distccd",
+     "public_module": true, "module_hint": "metasploit: exploit/unix/misc/distcc_exec"},
+    {"match": "php 5.", "cve": "CVE-2012-1823", "cvss": 7.5,
+     "summary": "PHP-CGI query string argument injection",
+     "public_module": true, "module_hint": "metasploit: exploit/multi/http/php_cgi_arg_injection"}
+  ]
+}

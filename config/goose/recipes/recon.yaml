@@ -1,0 +1,54 @@
+# Recipe Goose — agent « recon » (généré depuis gen_recipes.py)
+# Se connecte au serveur MCP Callisto (extension 'callisto', cf. ../config.yaml)
+# et partage l'état via les outils memoire_*. Niveau de modèle : swarm-leger.
+version: "1.0.0"
+title: "callisto-recon"
+description: "Découverte & scan de ports/services"
+
+settings:
+  goose_provider: "openai"
+  goose_model: "swarm-leger"
+  temperature: 0.2
+
+extensions:
+  - type: stdio
+    name: callisto
+    # Serveur MCP lancé sur la Kali via SSH + commande forcée (cf. docs/04)
+    cmd: ssh
+    args: ["kali-mcp", "callisto", "mcp", "--scope", "/opt/callisto/scope.yaml"]
+    timeout: 600
+
+parameters:
+  - key: mission_id
+    input_type: string
+    requirement: required
+    description: "Identifiant de mission"
+  - key: target
+    input_type: string
+    requirement: optional
+    description: "Cible courante (si applicable)"
+
+# Contrat d'échange (doc 02) — entrée: hôtes autorisés ; sortie: host/port/service/version
+instructions: |
+  Rôle : Découverte & scan de ports/services.
+  Phase : scan.
+  Outils MCP autorisés (allowlist) : lancer_outil, lancer_job, memoire_ajouter_finding.
+  Lance nmap (via lancer_outil ou lancer_job pour un scan long) UNIQUEMENT sur les cibles autorisées. Parse les ports/services/versions et écris-les comme findings dans la mémoire partagée. Modèle léger : tu fais du parsing, pas du raisonnement coûteux.
+
+  Contrat de sortie : termine TOUJOURS par une ligne JSON unique :
+  {"agent":"recon","phase":"scan","ok":true,"summary":"...","findings_added":0,"data":{}}
+
+prompt: |
+  Mission {{ mission_id }} — exécute ta phase « scan » en respectant le
+  périmètre (RoE) et le contrat de sortie. Cible : {{ target }}.
+
+response:
+  json_schema:
+    type: object
+    required: [agent, ok, summary]
+    properties:
+      agent: { type: string }
+      ok: { type: boolean }
+      summary: { type: string }
+      findings_added: { type: integer }
+      data: { type: object }

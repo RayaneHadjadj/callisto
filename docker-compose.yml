@@ -1,0 +1,37 @@
+# Nœud de contrôle : passerelle LiteLLM + conteneur Callisto (orchestrateur/dashboard).
+# Les CLÉS passent par l'environnement (fichier .env NON versionné). Tout est lié
+# à 127.0.0.1 : rien n'est exposé sur le réseau (cf. docs/07-securite-roe.md).
+#
+#   cp .env.example .env   # puis renseigne tes clés
+#   docker compose up -d litellm
+#   docker compose run --rm --service-ports callisto callisto dashboard --scope config/scope.yaml
+
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    command: ["--config", "/app/config/litellm/config.yaml", "--port", "4000"]
+    volumes:
+      - ./config/litellm:/app/config/litellm:ro
+    environment:
+      - ANTHROPIC_API_KEY_1
+      - OPENAI_API_KEY_1
+      - OPENAI_API_KEY_2
+      - MISTRAL_API_KEY_1
+      - MISTRAL_API_KEY_2
+      - LITELLM_MASTER_KEY
+    ports:
+      - "127.0.0.1:4000:4000"
+
+  callisto:
+    build: .
+    depends_on:
+      - litellm
+    environment:
+      - OPENAI_API_KEY=${LITELLM_MASTER_KEY}
+      - OPENAI_BASE_URL=http://litellm:4000/v1
+      - LITELLM_MASTER_KEY
+    volumes:
+      - ./cases:/app/cases
+      - ./config:/app/config
+    ports:
+      - "127.0.0.1:8787:8787"

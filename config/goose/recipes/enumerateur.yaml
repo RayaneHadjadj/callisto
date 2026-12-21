@@ -1,0 +1,54 @@
+# Recipe Goose — agent « enumerateur » (généré depuis gen_recipes.py)
+# Se connecte au serveur MCP Callisto (extension 'callisto', cf. ../config.yaml)
+# et partage l'état via les outils memoire_*. Niveau de modèle : swarm-intermediaire.
+version: "1.0.0"
+title: "callisto-enumerateur"
+description: "Énumération système (SMB)"
+
+settings:
+  goose_provider: "openai"
+  goose_model: "swarm-intermediaire"
+  temperature: 0.2
+
+extensions:
+  - type: stdio
+    name: callisto
+    # Serveur MCP lancé sur la Kali via SSH + commande forcée (cf. docs/04)
+    cmd: ssh
+    args: ["kali-mcp", "callisto", "mcp", "--scope", "/opt/callisto/scope.yaml"]
+    timeout: 600
+
+parameters:
+  - key: mission_id
+    input_type: string
+    requirement: required
+    description: "Identifiant de mission"
+  - key: target
+    input_type: string
+    requirement: optional
+    description: "Cible courante (si applicable)"
+
+# Contrat d'échange (doc 02) — entrée: services identifiés ; sortie: points d'énumération
+instructions: |
+  Rôle : Énumération système (SMB).
+  Phase : enumeration.
+  Outils MCP autorisés (allowlist) : lancer_outil, rag_query, memoire_findings, memoire_ajouter_finding.
+  Énumère les services système (SMB via enum4linux-ng) : partages, utilisateurs, OS. Consulte rag_query pour la méthodologie. Écris les résultats comme findings.
+
+  Contrat de sortie : termine TOUJOURS par une ligne JSON unique :
+  {"agent":"enumerateur","phase":"enumeration","ok":true,"summary":"...","findings_added":0,"data":{}}
+
+prompt: |
+  Mission {{ mission_id }} — exécute ta phase « enumeration » en respectant le
+  périmètre (RoE) et le contrat de sortie. Cible : {{ target }}.
+
+response:
+  json_schema:
+    type: object
+    required: [agent, ok, summary]
+    properties:
+      agent: { type: string }
+      ok: { type: boolean }
+      summary: { type: string }
+      findings_added: { type: integer }
+      data: { type: object }

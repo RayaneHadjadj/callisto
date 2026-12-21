@@ -1,0 +1,54 @@
+# Recipe Goose — agent « planner » (généré depuis gen_recipes.py)
+# Se connecte au serveur MCP Callisto (extension 'callisto', cf. ../config.yaml)
+# et partage l'état via les outils memoire_*. Niveau de modèle : swarm-avance.
+version: "1.0.0"
+title: "callisto-planner"
+description: "Planification de l'audit"
+
+settings:
+  goose_provider: "openai"
+  goose_model: "swarm-avance"
+  temperature: 0.2
+
+extensions:
+  - type: stdio
+    name: callisto
+    # Serveur MCP lancé sur la Kali via SSH + commande forcée (cf. docs/04)
+    cmd: ssh
+    args: ["kali-mcp", "callisto", "mcp", "--scope", "/opt/callisto/scope.yaml"]
+    timeout: 600
+
+parameters:
+  - key: mission_id
+    input_type: string
+    requirement: required
+    description: "Identifiant de mission"
+  - key: target
+    input_type: string
+    requirement: optional
+    description: "Cible courante (si applicable)"
+
+# Contrat d'échange (doc 02) — entrée: scope validé ; sortie: plan par phases
+instructions: |
+  Rôle : Planification de l'audit.
+  Phase : planning.
+  Outils MCP autorisés (allowlist) : rag_query, apprentissage_suggerer, memoire_ecrire, memoire_lire.
+  Produis un plan d'audit structuré par phases (préconfig, découverte, scan, énumération, threat-intel, exploitation, priv-esc, post-exploit). Appuie-toi sur rag_query (méthodologies) et apprentissage_suggerer (missions passées). Chaque phase : objectif, outils, critère de passage, preuve attendue.
+
+  Contrat de sortie : termine TOUJOURS par une ligne JSON unique :
+  {"agent":"planner","phase":"planning","ok":true,"summary":"...","findings_added":0,"data":{}}
+
+prompt: |
+  Mission {{ mission_id }} — exécute ta phase « planning » en respectant le
+  périmètre (RoE) et le contrat de sortie. Cible : {{ target }}.
+
+response:
+  json_schema:
+    type: object
+    required: [agent, ok, summary]
+    properties:
+      agent: { type: string }
+      ok: { type: boolean }
+      summary: { type: string }
+      findings_added: { type: integer }
+      data: { type: object }

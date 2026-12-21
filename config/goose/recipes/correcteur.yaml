@@ -1,0 +1,54 @@
+# Recipe Goose — agent « correcteur » (généré depuis gen_recipes.py)
+# Se connecte au serveur MCP Callisto (extension 'callisto', cf. ../config.yaml)
+# et partage l'état via les outils memoire_*. Niveau de modèle : swarm-avance.
+version: "1.0.0"
+title: "callisto-correcteur"
+description: "Notation du plan /20"
+
+settings:
+  goose_provider: "openai"
+  goose_model: "swarm-avance"
+  temperature: 0.2
+
+extensions:
+  - type: stdio
+    name: callisto
+    # Serveur MCP lancé sur la Kali via SSH + commande forcée (cf. docs/04)
+    cmd: ssh
+    args: ["kali-mcp", "callisto", "mcp", "--scope", "/opt/callisto/scope.yaml"]
+    timeout: 600
+
+parameters:
+  - key: mission_id
+    input_type: string
+    requirement: required
+    description: "Identifiant de mission"
+  - key: target
+    input_type: string
+    requirement: optional
+    description: "Cible courante (si applicable)"
+
+# Contrat d'échange (doc 02) — entrée: plan proposé ; sortie: {note, detail_par_critere, remarques[]}
+instructions: |
+  Rôle : Notation du plan /20.
+  Phase : planning.
+  Outils MCP autorisés (allowlist) : memoire_lire, memoire_ecrire.
+  Note le plan /20 selon la grille (couverture phases 4, pertinence outils 3, respect scope/RoE 4, critères de passage 3, preuves 2, remise en état 2, sobriété 2). Rends des remarques ACTIONNABLES. Seuil 19,4 ; sinon redemande un plan (l'orchestrateur borne à 5 itérations).
+
+  Contrat de sortie : termine TOUJOURS par une ligne JSON unique :
+  {"agent":"correcteur","phase":"planning","ok":true,"summary":"...","findings_added":0,"data":{}}
+
+prompt: |
+  Mission {{ mission_id }} — exécute ta phase « planning » en respectant le
+  périmètre (RoE) et le contrat de sortie. Cible : {{ target }}.
+
+response:
+  json_schema:
+    type: object
+    required: [agent, ok, summary]
+    properties:
+      agent: { type: string }
+      ok: { type: boolean }
+      summary: { type: string }
+      findings_added: { type: integer }
+      data: { type: object }

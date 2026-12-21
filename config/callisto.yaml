@@ -1,0 +1,25 @@
+# Configuration globale de l'orchestrateur Callisto.
+models:
+  # Passerelle : LiteLLM auto-hébergée (tient tes clés, route par disponibilité).
+  gateway: "litellm"
+  base_url: "http://127.0.0.1:4000/v1"   # endpoint LiteLLM (local, cf. config/litellm/)
+  api_key_env: "LITELLM_MASTER_KEY"      # clé virtuelle, lue dans l'environnement
+  # Tiers swarm = model groups LiteLLM (le fallback clé/modèle est géré par LiteLLM) :
+  tiers:
+    swarm-leger: "swarm-leger"
+    swarm-intermediaire: "swarm-intermediaire"
+    swarm-avance: "swarm-avance"
+
+orchestration:
+  max_parallel: 4                  # tâches simultanées max
+  default_phase_minutes: 6         # sous-budget temps par phase
+  stop_on_deadline: true
+
+dashboard:
+  host: "127.0.0.1"
+  port: 8787
+
+paths:
+  cases_root: "cases"
+  knowledge_db: "cases/knowledge.db"
+  tools_registry: "config/tools.yaml"

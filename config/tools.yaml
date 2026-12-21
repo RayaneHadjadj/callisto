@@ -1,0 +1,66 @@
+# Allowlist des outils exposés par le serveur MCP (principe de moindre privilège).
+# Ajouter un outil = une entrée ici. Tout outil absent est refusé par conception.
+tools:
+  nmap:
+    binary: nmap
+    offensive: false
+    timeout: 300
+    long_running: true
+    parser: nmap_xml
+    description: "Scan de ports/services"
+  whatweb:
+    binary: whatweb
+    offensive: false
+    timeout: 120
+    description: "Empreinte technologique web"
+  nikto:
+    binary: nikto
+    offensive: false
+    timeout: 600
+    long_running: true
+    description: "Scan de vulnérabilités web"
+  gobuster:
+    binary: gobuster
+    offensive: false
+    timeout: 600
+    long_running: true
+    description: "Brute-force de répertoires"
+  nuclei:
+    binary: nuclei
+    offensive: false
+    timeout: 900
+    long_running: true
+    parser: nuclei_jsonl
+    description: "Détection de vulnérabilités par templates"
+  enum4linux-ng:
+    binary: enum4linux-ng
+    offensive: false
+    timeout: 300
+    description: "Énumération SMB"
+  searchsploit:
+    binary: searchsploit
+    offensive: false
+    target_required: false
+    timeout: 60
+    description: "Recherche Exploit-DB locale"
+  # --- offensifs : validation humaine obligatoire (HITL) ---
+  msfconsole:
+    binary: msfconsole
+    offensive: true
+    timeout: 600
+    long_running: true
+    base_args: ["-q", "-x"]
+    description: "Metasploit — exploitation (GARDÉ)"
+  sqlmap:
+    binary: sqlmap
+    offensive: true
+    timeout: 900
+    long_running: true
+    base_args: ["--batch"]
+    description: "Injection SQL (GARDÉ)"
+  hydra:
+    binary: hydra
+    offensive: true
+    timeout: 900
+    long_running: true
+    description: "Brute-force d'authentification (GARDÉ)"

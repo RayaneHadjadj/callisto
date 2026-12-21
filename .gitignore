@@ -1,0 +1,19 @@
+# Artefacts de mission (preuves, logs, bases locales) — ne pas versionner
+cases/
+*.db
+*.sqlite
+
+# Secrets — JAMAIS dans le dépôt
+.env
+*.key
+secrets.*
+config/scope.yaml          # le scope réel d'une mission reste local
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
